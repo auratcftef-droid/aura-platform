@@ -1,0 +1,6 @@
+[submodule "backend"]
+	path = backend
+	url = https://github.com/auratcftef-droid/auratcftef_backend.git
+[submodule "admin-app"]
+	path = admin-app
+	url = https://github.com/auratcftef-droid/auratcf_admin_frontend.git

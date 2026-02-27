@@ -1,0 +1,29 @@
+# Workspace node_modules
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.backup
+.env.prod
+.env.dev
+.env.production
+.env.staging
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+.next/
+out/
+
+# Logs
+*.log
+logs/
+
+# Scripts used during migration
+fix_*.py
+fix_*.sh
+move_*.sh

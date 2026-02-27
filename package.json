@@ -1,0 +1,26 @@
+{
+    "name": "aura-platform",
+    "version": "1.0.0",
+    "private": true,
+    "workspaces": [
+        "student-app",
+        "admin-app",
+        "manager-app",
+        "backend",
+        "packages/*"
+    ],
+    "scripts": {
+        "student:dev": "npm run dev --workspace=student-app",
+        "admin:dev": "npm run dev --workspace=admin-app",
+        "manager:dev": "npm run dev --workspace=manager-app",
+        "backend:dev": "npm run dev --workspace=backend",
+        "dev:all": "npm run student:dev & npm run admin:dev & npm run manager:dev & npm run backend:dev",
+        "install:all": "npm install"
+    },
+    "_portMap": {
+        "student-app": 3000,
+        "admin-app": 3001,
+        "manager-app": 3002,
+        "backend": 3003
+    }
+}
