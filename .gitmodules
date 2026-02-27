@@ -4,3 +4,6 @@
 [submodule "student-app"]
 	path = student-app
 	url = https://github.com/auratcftef-droid/auratcf_student_frontend.git
+[submodule "admin-app"]
+	path = admin-app
+	url = https://github.com/auratcftef-droid/auratcf_admin_frontend.git
