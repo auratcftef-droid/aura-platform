@@ -27,3 +27,5 @@ logs/
 fix_*.py
 fix_*.sh
 move_*.sh
+.vercel
+.env*.local
