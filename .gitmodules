@@ -1,12 +1,12 @@
 [submodule "backend"]
 	path = backend
-	url = https://github.com/auratcftef-droid/auratcftef_backend.git
+	url = ../auratcftef_backend.git
 [submodule "student-app"]
 	path = student-app
-	url = https://github.com/auratcftef-droid/auratcf_student_frontend.git
+	url = ../auratcf_student_frontend.git
 [submodule "admin-app"]
 	path = admin-app
-	url = https://github.com/auratcftef-droid/auratcf_admin_frontend.git
+	url = ../auratcf_admin_frontend.git
 [submodule "manager-app"]
 	path = manager-app
-	url = https://github.com/auratcftef-droid/auratcf_manager_frontend.git
+	url = ../auratcf_manager_frontend.git
