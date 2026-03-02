@@ -1,0 +1,5 @@
+{
+    "buildCommand": "cd ${APP_DIR} && bash vercel-install.sh && npm run build",
+    "installCommand": "echo 'Install handled by buildCommand'",
+    "outputDirectory": "${APP_DIR}/.next"
+}
