@@ -1,0 +1,340 @@
+Total Endpoints: 455
+Unmatched Endpoints: 271
+
+
+📄 achievements.ts
+  GET    /
+
+📄 admin.ts
+  GET    /api/admin/dashboard
+  GET    /api/admin/system/health
+  GET    /api/admin/metrics/business
+  GET    /api/admin/metrics/technical
+  GET    /api/admin/users
+  GET    /api/admin/users/:userId/analytics
+  GET    /api/admin/managers
+  POST   /api/admin/managers
+  PUT    /api/admin/managers/:managerId
+  GET    /api/admin/managers/:managerId/performance
+  DELETE /api/admin/managers/:managerId
+  GET    /api/admin/statistics
+  GET    /api/admin/analytics
+  POST   /api/admin/analytics/reports
+  GET    /api/admin/analytics/export
+  GET    /api/admin/health
+  GET    /api/admin/settings
+  PUT    /api/admin/settings
+  GET    /api/admin/review-requests
+  POST   /api/admin/review-requests/:id/action
+  POST   /api/admin/subscription-plans
+  GET    /api/admin/subscription-plans
+  GET    /api/admin/subscription-plans/:id
+  PUT    /api/admin/subscription-plans/:id
+  DELETE /api/admin/subscription-plans/:id
+  GET    /api/admin/subscription-analytics
+  GET    /api/admin/audio-simulations
+  GET    /api/admin/audio-simulations/:id
+  POST   /api/admin/audio-simulations
+  PUT    /api/admin/audio-simulations/:id
+  DELETE /api/admin/audio-simulations/:id
+  GET    /api/admin/immigration-simulations
+  GET    /api/admin/immigration-simulations/:id
+  POST   /api/admin/immigration-simulations
+  PUT    /api/admin/immigration-simulations/:id
+  DELETE /api/admin/immigration-simulations/:id
+
+📄 agoraRoutes.ts
+  GET    /config
+  POST   /rtm/token
+
+📄 ai.ts
+  POST   /analyze-document
+  GET    /level-assessment
+  POST   /level-assessment/update
+  POST   /generate-questions-from-media
+  POST   /extract-audio-content
+
+📄 analytics.ts
+  GET    /api/analytics/dashboard
+  GET    /api/analytics/user-activity
+  GET    /api/analytics/system-metrics
+  POST   /api/analytics/track
+  GET    /api/analytics/health
+
+📄 auth.ts
+  POST   /api/auth/register
+  POST   /api/auth/register-admin
+  POST   /api/auth/login
+  POST   /api/auth/refresh
+  POST   /api/auth/logout
+  POST   /api/auth/logout-all
+  POST   /api/auth/social/google
+  GET    /api/auth/profile
+  GET    /api/auth/silent-check
+  GET    /api/auth/sessions
+  DELETE /api/auth/sessions/:sessionId
+  POST   /api/auth/activity
+  POST   /api/auth/generate-temporary-token
+  GET    /api/auth/health
+
+📄 content.ts
+  GET    /api/content
+  GET    /api/content/health
+
+📄 contentManagement.ts
+  GET    /test-cloudinary
+  PUT    /:id/publish
+  DELETE /:id
+  GET    /corriger-tcf
+  PUT    /:id/levels-subscriptions
+
+📄 courseContentRoutes.ts
+  GET    /
+  POST   /
+  GET    /:courseId
+  PUT    /:courseId
+  DELETE /:courseId
+  POST   /:courseId/enroll
+  POST   /:courseId/lessons
+  GET    /:courseId/lessons
+  POST   /:courseId/content/upload
+
+📄 courses.ts
+  GET    /api/courses
+  POST   /api/courses
+  GET    /api/courses/enrolled
+  GET    /api/courses/created
+  GET    /api/courses/statistics
+  GET    /api/courses/:courseId
+  PUT    /api/courses/:courseId
+  DELETE /api/courses/:courseId
+  POST   /api/courses/:courseId/enroll
+  DELETE /api/courses/:courseId/enroll
+  GET    /api/courses/explore
+  GET    /api/courses/health
+
+📄 enhancedFileManagement.ts
+  POST   /process/:fileId
+
+📄 favorites.ts
+  GET    /api/favorites
+  POST   /api/favorites
+  GET    /api/favorites/check
+  GET    /api/favorites/stats
+  GET    /api/favorites/folders
+  POST   /api/favorites/folders
+  POST   /api/favorites/bulk
+  PUT    /api/favorites/:favoriteId
+  DELETE /api/favorites/:favoriteId
+  PUT    /api/favorites/folders/:folderId
+  DELETE /api/favorites/folders/:folderId
+
+📄 fileUploadRoutes.ts
+  GET    /
+  GET    /:fileId
+  GET    /:fileId/download
+  DELETE /:fileId
+
+📄 floatingAiAssistant.ts
+  POST   /context-help
+
+📄 health.ts
+  GET    /api/health
+  GET    /api/health/detailed
+
+📄 home.ts
+  GET    /days-on-platform
+  GET    /regional-time
+
+📄 immigrationSimulation.ts
+  GET    /dashboard/overview
+  GET    /:id
+  GET    /:id
+  POST   /admin/mark-expired
+  POST   /test-email
+
+📄 liveSessions.ts
+  GET    /api/live-sessions/health
+  GET    /api/live-sessions/statistics
+  GET    /api/live-sessions/created
+  GET    /api/live-sessions/registered
+  GET    /api/live-sessions/upcoming
+  POST   /api/live-sessions/reminder
+
+📄 manager.ts
+  GET    /api/manager/dashboard
+  GET    /api/manager/metrics
+  GET    /api/manager/activity
+  GET    /api/manager/analytics
+  POST   /api/manager/analytics/reports
+  GET    /api/manager/analytics/export
+  GET    /api/manager/students
+  GET    /api/manager/users
+  GET    /api/manager/users/:userId/analytics
+  POST   /api/manager/users/:userId/message
+  GET    /api/manager/content
+  POST   /api/manager/content
+  PUT    /api/manager/content/:contentId
+  POST   /api/manager/content/:contentId/publish
+  GET    /api/manager/content/:contentId/analytics
+  GET    /api/manager/health
+  GET    /api/manager/settings
+  PUT    /api/manager/settings
+  GET    /api/manager/marketplace/profile
+  POST   /api/manager/marketplace/activate
+  GET    /api/manager/marketplace/requests
+
+📄 marketplace.ts
+  GET    /my-requests
+  POST   /tutor-response
+  POST   /activate
+
+📄 marketplaceRoutes.ts
+  GET    /manager/marketplace/profile
+  GET    /manager/marketplace/requests
+  PUT    /manager/marketplace/profile
+  POST   /manager/marketplace/activate
+  DELETE /manager/marketplace/requests/:id
+  POST   /manager/marketplace/requests/:id/action
+  GET    /marketplace/my-requests
+  POST   /manager/marketplace/upload-image
+
+📄 messages.ts
+  GET    /
+  POST   /
+  GET    /:id
+  POST   /:id/reply
+  PUT    /:id/read
+  POST   /:id/reply
+  DELETE /:id
+  POST   /create-secure-session
+
+📄 moderation.ts
+  GET    /admin/reports
+  GET    /admin/content/reports
+  GET    /admin/moderation/actions
+  POST   /admin/content/posts/:id/moderate
+  POST   /admin/content/comments/:id/moderate
+  POST   /admin/reports/:id/action
+
+📄 notifications.ts
+  GET    /api/notifications/health
+  GET    /api/notifications/unread-count
+  PUT    /api/notifications/mark-all-read
+  GET    /api/notifications/stats
+  GET    /api/notifications
+  POST   /api/notifications
+  POST   /api/notifications/system
+  POST   /api/notifications/bulk
+  PUT    /api/notifications/:notificationId/read
+  PUT    /api/notifications/:notificationId/archive
+  DELETE /api/notifications/:notificationId
+
+📄 paymentRoutes.ts
+  GET    /config
+  POST   /course/create-intent
+  POST   /create-payment-intent
+  POST   /subscription/create-intent
+  POST   /course/confirm
+  POST   /webhook
+
+📄 posts.ts
+  GET    /api/posts
+  GET    /api/posts/recent
+  GET    /api/posts/trending
+  GET    /api/posts/search
+  GET    /api/posts/my
+  POST   /api/posts
+  GET    /api/posts/:postId
+  PUT    /api/posts/:postId
+  DELETE /api/posts/:postId
+  POST   /api/posts/:postId/like
+  GET    /api/posts/:postId/comments
+  POST   /api/posts/:postId/comments
+  POST   /api/posts/:postId/share
+  GET    /api/posts/:postId/analytics
+
+📄 searchRoutes.ts
+  GET    /
+  GET    /facets
+
+📄 simulations.ts
+  GET    /
+  POST   /:id/start
+  POST   /:id/start
+  POST   /
+
+📄 subscriptions.ts
+  GET    /api/subscriptions/plans
+  POST   /api/subscriptions
+  POST   /api/subscriptions/free-trial
+  GET    /api/subscriptions
+  GET    /api/subscriptions/active
+  GET    /api/subscriptions/usage
+  GET    /api/subscriptions/history
+  PUT    /api/subscriptions/change
+  DELETE /api/subscriptions/:subscriptionId
+  POST   /api/subscriptions/webhook/payment
+  GET    /api/subscriptions/analytics
+  GET    /api/subscriptions/health
+
+📄 teachers.ts
+  GET    /api/teachers
+  GET    /api/teachers/:teacherId
+  GET    /api/teachers/:teacherId/availability
+  POST   /api/teachers/:teacherId/book
+
+📄 tests.ts
+  GET    /api/tests/health
+  GET    /api/tests
+  POST   /api/tests
+  GET    /api/tests/attempts
+  GET    /api/tests/history
+  GET    /api/tests/created
+  GET    /api/tests/:testId
+  DELETE /api/tests/:testId
+  POST   /api/tests/:testId/start
+  POST   /api/tests/submit
+  GET    /api/tests/attempts/:attemptId
+  GET    /api/tests/attempts/:attemptId/analysis
+  POST   /api/tests/:testId/questions
+  GET    /api/tests/:testId/questions
+  PUT    /api/tests/:testId/questions/:questionId
+  DELETE /api/tests/:testId/questions/:questionId
+  POST   /api/tests/:testId/upload
+  GET    /api/tests/results/:testId
+  PUT    /api/tests/:id/levels-subscriptions
+
+📄 users.ts
+  GET    /api/users/profile
+  PUT    /api/users/profile
+  POST   /api/users/upload-profile-image
+  POST   /api/users/change-password
+  GET    /api/users/dashboard
+  GET    /api/users/stats/count
+  POST   /api/users/preferences/voice
+  GET    /api/users/preferences/voice
+  GET    /api/users
+  GET    /api/users/:userId
+  PUT    /api/users/:userId/role
+  PUT    /api/users/:userId/status
+  DELETE /api/users/:userId
+  GET    /api/users/health
+  GET    /api/users/testimonials
+
+📄 voiceSimulation.ts
+  POST   /test-simulation
+  POST   /test-email
+  POST   /test-complete-flow
+  GET    /dashboard/overview
+  POST   /admin/mark-expired
+  POST   /question-bank/upload
+  GET    /question-bank/my-banks
+  GET    /question-bank/all
+  GET    /question-bank/stats
+  POST   /webhook/vapi/status
+  POST   /webhook/vapi/transcript
+  POST   /webhook/vapi/analysis
+  POST   /vapi-function-call
+  GET    /available-slots
+  GET    /:simulationId

@@ -1,22 +1,38 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useState, useEffect } from "react"
 import { 
-  BookOpen, 
-  Edit, 
-  Eye, 
-  MoreHorizontal, 
-  Calendar, 
-  Clock, 
-  Users, 
+  Card, 
+  CardContent, 
+  CardHeader, 
+  CardTitle,
+  Button,
+  Badge,
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  Checkbox,
+  Label,
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue
+} from "@aura/ui"
+import {
+  BookOpen,
+  Edit,
+  Eye,
+  MoreHorizontal,
+  Calendar,
+  Clock,
+  Users,
   Star,
   Settings,
   Check,
@@ -24,8 +40,8 @@ import {
   Video,
   Trash2
 } from "lucide-react"
-import { useLanguage } from "@/components/language-provider"
-import { apiClient } from "@/lib/api-client"
+import { useLanguage } from "./language-provider"
+import { apiClient } from "../lib/api-client"
 import { toast } from "sonner"
 
 interface UnifiedCourse {
@@ -66,8 +82,15 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
   const [selectedSubscriptions, setSelectedSubscriptions] = useState<string[]>(course.subscriptions)
   const [saving, setSaving] = useState(false)
 
+  useEffect(() => {
+    if (!isEditing) {
+      setSelectedLevels(course.levels)
+      setSelectedSubscriptions(course.subscriptions)
+    }
+  }, [course.levels, course.subscriptions, isEditing])
+
   const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
-  const subscriptions = ['Gratuit', 'Essentiel', 'Premium', 'Pro+']
+  const subscriptions = ['Gratuit', 'Essentiel', 'Premium', 'Pro']
 
   const getStatusColor = (isPublished: boolean) => {
     if (isPublished) {
@@ -101,7 +124,7 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
         return "bg-blue-500/10 text-blue-400 border-blue-500/20"
       case "Premium":
         return "bg-purple-500/10 text-purple-400 border-purple-500/20"
-      case "Pro+":
+      case "Pro":
         return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
       default:
         return "bg-gray-500/10 text-gray-400 border-gray-500/20"
@@ -109,16 +132,16 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
   }
 
   const toggleLevel = (level: string) => {
-    setSelectedLevels(prev => 
-      prev.includes(level) 
+    setSelectedLevels(prev =>
+      prev.includes(level)
         ? prev.filter(l => l !== level)
         : [...prev, level]
     )
   }
 
   const toggleSubscription = (subscription: string) => {
-    setSelectedSubscriptions(prev => 
-      prev.includes(subscription) 
+    setSelectedSubscriptions(prev =>
+      prev.includes(subscription)
         ? prev.filter(s => s !== subscription)
         : [...prev, subscription]
     )
@@ -149,18 +172,18 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
     setSaving(true)
     try {
       console.log('💾 Saving course:', course.id, { levels: selectedLevels, subscriptions: selectedSubscriptions })
-      
+
       // Update course with new levels and subscriptions
       const response = await apiClient.put(`/content-management/${course.id}/levels-subscriptions`, {
         levels: selectedLevels,
         subscriptions: selectedSubscriptions
       })
-      
+
       console.log('✅ Save response:', response)
-      
+
       if (response.success) {
         toast.success(t("Cours mis à jour avec succès", "Course updated successfully"))
-      setIsEditing(false)
+        setIsEditing(false)
         onUpdate() // Refresh the content list
       } else {
         throw new Error(response.error?.message || 'Failed to update course')
@@ -197,12 +220,12 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
               </p>
             </div>
           </div>
-          
+
           <div className="flex items-center space-x-2">
             <Badge className={getStatusColor(course.isPublished)}>
               {course.isPublished ? t("Publié", "Published") : t("Brouillon", "Draft")}
             </Badge>
-            
+
             {onDelete && (
               <Button
                 variant="ghost"
@@ -214,7 +237,7 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
                 <Trash2 className="w-4 h-4" />
               </Button>
             )}
-            
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm">
@@ -253,9 +276,9 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
           </div>
           {course.contentType === 'VIDEO' && (
             <>
-            <div className="flex items-center space-x-2">
-              <Clock className="w-4 h-4 text-muted-foreground" />
-              <span className="text-muted-foreground">
+              <div className="flex items-center space-x-2">
+                <Clock className="w-4 h-4 text-muted-foreground" />
+                <span className="text-muted-foreground">
                   {course.duration} {t("min", "min")} {t("durée", "duration")}
                 </span>
               </div>
@@ -264,8 +287,8 @@ export default function UnifiedCourseCard({ course, onUpdate, onDelete }: Unifie
                   <Video className="w-4 h-4 text-muted-foreground" />
                   <span className="text-muted-foreground">
                     {course.totalVideoCount} {t("vidéo(s)", "video(s)")}
-              </span>
-            </div>
+                  </span>
+                </div>
               )}
             </>
           )}

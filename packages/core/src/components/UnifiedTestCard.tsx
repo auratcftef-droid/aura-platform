@@ -1,13 +1,25 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
+import { useState, useEffect } from "react"
+import { 
+  Card, 
+  CardContent, 
+  CardHeader, 
+  CardTitle,
+  Button,
+  Badge,
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  Checkbox,
+  Label
+} from "@aura/ui"
 import { 
   FileText, 
   Edit, 
@@ -20,8 +32,8 @@ import {
   X,
   Trash2
 } from "lucide-react"
-import { useLanguage } from "@/components/language-provider"
-import { apiClient } from "@/lib/api-client"
+import { useLanguage } from "./language-provider"
+import { apiClient } from "../lib/api-client"
 import { toast } from "sonner"
 
 interface UnifiedTest {
@@ -61,8 +73,15 @@ export default function UnifiedTestCard({ test, onUpdate, onDelete }: UnifiedTes
   const [selectedSubscriptions, setSelectedSubscriptions] = useState<string[]>(test.subscriptions)
   const [saving, setSaving] = useState(false)
 
+  useEffect(() => {
+    if (!isEditing) {
+      setSelectedLevels(test.levels)
+      setSelectedSubscriptions(test.subscriptions)
+    }
+  }, [test.levels, test.subscriptions, isEditing])
+
   const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
-  const subscriptions = ['Gratuit', 'Essentiel', 'Premium', 'Pro+']
+  const subscriptions = ['Gratuit', 'Essentiel', 'Premium', 'Pro']
 
   const getStatusColor = (isPublished: boolean) => {
     if (isPublished) {
@@ -96,7 +115,7 @@ export default function UnifiedTestCard({ test, onUpdate, onDelete }: UnifiedTes
         return "bg-blue-500/10 text-blue-400 border-blue-500/20"
       case "Premium":
         return "bg-purple-500/10 text-purple-400 border-purple-500/20"
-      case "Pro+":
+      case "Pro":
         return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
       default:
         return "bg-gray-500/10 text-gray-400 border-gray-500/20"

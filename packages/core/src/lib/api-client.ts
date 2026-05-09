@@ -36,8 +36,8 @@ class ApiClient {
   constructor() {
     // Get API URL from environment variables (works in both client and server)
     const apiUrl = typeof window !== 'undefined'
-      ? (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
-      : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
+      ? (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api/'
+      : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api/'
 
     // Warn if using localhost in production
     if (typeof window !== 'undefined' && apiUrl.includes('localhost') && window.location.hostname !== 'localhost') {
@@ -50,7 +50,7 @@ class ApiClient {
 
     this.client = axios.create({
       baseURL: apiUrl,
-      timeout: 0, // No timeout - for large file uploads and poor internet connections
+      timeout: 30000, // 30s default timeout; file upload methods override this per-request
       headers: {
         'Content-Type': 'application/json',
       },
@@ -60,21 +60,25 @@ class ApiClient {
     // Load tokens from localStorage on initialization
     if (typeof window !== 'undefined') {
       // Try different token storage keys in order of preference
-      this.accessToken = localStorage.getItem('access_token') ||
-        localStorage.getItem('tcf_tef_admin_session') ||
-        localStorage.getItem('tcf_tef_session')
+      this.accessToken = localStorage.getItem('access_token') || null
       this.refreshToken = localStorage.getItem('refresh_token')
 
-      // If we found a session, try to parse it
+      // Try to parse session objects stored as JSON (admin/student/manager sessions)
       if (!this.accessToken) {
-        const adminSession = localStorage.getItem('tcf_tef_admin_session')
-        if (adminSession) {
+        const sessionKeys = ['tcf_tef_admin_session', 'tcf_tef_session', 'tcf_tef_student_session']
+        for (const key of sessionKeys) {
+          const raw = localStorage.getItem(key)
+          if (!raw) continue
           try {
-            const sessionData = JSON.parse(adminSession)
-            this.accessToken = sessionData.accessToken || sessionData.token
-            this.refreshToken = sessionData.refreshToken
+            const sessionData = JSON.parse(raw)
+            const token = sessionData.accessToken || sessionData.token
+            if (token) {
+              this.accessToken = token
+              this.refreshToken = sessionData.refreshToken || this.refreshToken
+              break
+            }
           } catch (e) {
-            console.warn('Failed to parse admin session:', e)
+            // Not JSON - ignore, it may be a raw token string stored under a different key
           }
         }
       }
@@ -91,13 +95,6 @@ class ApiClient {
         }
       }
 
-      // TEMPORARY FIX: If no token found, create one for student
-      if (!this.accessToken) {
-        console.log('🔧 No token found, creating temporary student token...')
-        const tempToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtaDkxczVsNzAwMDQxZXI4ZHJhb3BkNHEiLCJ1c2VySWQiOiJjbWg5MXM1bDcwMDA0MWVyOGRyYW9wZDRxIiwiZW1haWwiOiJ0aW1hY2xhdWRlQGdtYWlsLmNvbSIsInJvbGUiOiJTVFVERU5UIiwic3Vic2NyaXB0aW9uVGllciI6IkZSRUUiLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzYxNzcxODU2LCJleHAiOjE3NjE4NTgyNTYsImF1ZCI6InRjZi10ZWYtYXBwIiwiaXNzIjoidGNmLXRlZi1hcGkifQ.WA45LSmBH-Jbd5sm87tHB4ggdNzM1owFNFO95fxJlug'
-        this.accessToken = tempToken
-        localStorage.setItem('access_token', tempToken)
-      }
 
       if (this.accessToken) {
         this.setAuthHeader(this.accessToken)
@@ -169,13 +166,13 @@ class ApiClient {
 
             // Clear session storage
             if (typeof window !== 'undefined') {
+              // Read user role BEFORE clearing storage so redirect logic works
+              const storedUser = localStorage.getItem('user')
               localStorage.removeItem('user')
               sessionStorage.removeItem('session')
               document.cookie = 'auth=; Max-Age=0; path=/'
               document.cookie = 'role=; Max-Age=0; path=/'
 
-              // Get current user role to determine redirect
-              const storedUser = localStorage.getItem('user')
               let redirectUrl = '/connexion'
 
               try {
@@ -232,7 +229,7 @@ class ApiClient {
           }
           try {
             const fallbackRequest = { ...originalRequest, url: fallbackUrl }
-            return this.client(fallbackRequest)
+            return await this.client(fallbackRequest)
           } catch (fallbackError) {
             console.error('❌ Fallback endpoint also failed:', fallbackError)
           }
@@ -307,8 +304,9 @@ class ApiClient {
 
   // Generic API methods
   async get<T>(url: string, config?: any): Promise<ApiResponse<T>> {
+    const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
     try {
-      const response = await this.client.get(url, config)
+      const response = await this.client.get(cleanUrl, config)
       return response.data as ApiResponse<T>
     } catch (error: any) {
       const status = error.response?.status || error.code || 'NETWORK_ERROR';
@@ -364,8 +362,9 @@ class ApiClient {
   }
 
   async post<T>(url: string, data?: any, config?: any): Promise<ApiResponse<T>> {
+    const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
     try {
-      const response = await this.client.post(url, data, config)
+      const response = await this.client.post(cleanUrl, data, config)
       return response.data as ApiResponse<T>
     } catch (error: any) {
       const errorData = error.response?.data || {};
@@ -426,8 +425,9 @@ class ApiClient {
   }
 
   async put<T>(url: string, data?: any, config?: any): Promise<ApiResponse<T>> {
+    const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
     try {
-      const response = await this.client.put(url, data, config)
+      const response = await this.client.put(cleanUrl, data, config)
       return response.data as ApiResponse<T>
     } catch (error: any) {
       console.error('❌ PUT Error:', {
@@ -463,8 +463,9 @@ class ApiClient {
   }
 
   async patch<T>(url: string, data?: any, config?: any): Promise<ApiResponse<T>> {
+    const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
     try {
-      const response = await this.client.patch(url, data, config)
+      const response = await this.client.patch(cleanUrl, data, config)
       return response.data as ApiResponse<T>
     } catch (error: any) {
       console.error('❌ PATCH Error:', {
@@ -500,8 +501,9 @@ class ApiClient {
   }
 
   async delete<T>(url: string, config?: any): Promise<ApiResponse<T>> {
+    const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
     try {
-      const response = await this.client.delete(url, config)
+      const response = await this.client.delete(cleanUrl, config)
       return response.data as ApiResponse<T>
     } catch (error: any) {
       console.error('❌ DELETE Error:', {
@@ -868,9 +870,8 @@ class ApiClient {
     })
 
     return this.post('/files/course-material', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 0,
     })
   }
 
@@ -879,9 +880,8 @@ class ApiClient {
     formData.append('file', file)
 
     return this.post('/files/document', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 0,
     })
   }
 
@@ -892,9 +892,8 @@ class ApiClient {
     })
 
     return this.post('/files/post-media', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 0,
     })
   }
 
@@ -916,9 +915,8 @@ class ApiClient {
     }
 
     return this.post('/files/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 0,
     })
   }
 
@@ -933,9 +931,8 @@ class ApiClient {
     }
 
     return this.post('/files/upload-multiple', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 0,
     })
   }
 
@@ -1274,22 +1271,6 @@ class ApiClient {
     return this.post(`/notifications/${notificationId}/send`)
   }
 
-  // AI Chat methods
-  async sendChatMessage(message: string): Promise<ApiResponse<any>> {
-    return this.post('/ai/chat', { message })
-  }
-
-  async getChatHistory(limit?: number): Promise<ApiResponse<any>> {
-    return this.get('/ai/history', { limit })
-  }
-
-  async clearChatHistory(): Promise<ApiResponse<any>> {
-    return this.delete('/ai/history')
-  }
-
-  async getChatSuggestions(): Promise<ApiResponse<any>> {
-    return this.get('/ai/suggestions')
-  }
 
   // AI Content Generation methods
   async generateNotes(content: string, lessonTitle: string, courseTitle: string, transcription?: string): Promise<ApiResponse<any>> {
@@ -1335,6 +1316,23 @@ class ApiClient {
         }
       }
     }
+  }
+
+  // AI Chat methods
+  async sendChatMessage(message: string): Promise<ApiResponse<any>> {
+    return this.post('/ai-chat/message', { message })
+  }
+
+  async getChatHistory(limit?: number): Promise<ApiResponse<any>> {
+    return this.get(`/ai-chat/history${limit ? `?limit=${limit}` : ''}`)
+  }
+
+  async clearChatHistory(): Promise<ApiResponse<any>> {
+    return this.delete('/ai-chat/history')
+  }
+
+  async getChatSuggestions(): Promise<ApiResponse<string[]>> {
+    return this.get('/ai-chat/suggestions')
   }
 }
 

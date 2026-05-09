@@ -50,6 +50,98 @@ interface Achievement {
   icon: any
 }
 
+function SimulationCountCard({ isAuthenticated, lang }: { isAuthenticated: boolean; lang: string }) {
+  const [simData, setSimData] = useState<{
+    remaining: number
+    total: number
+    tier: string
+    daysRemaining?: number
+  } | null>(null)
+  const [loadingSim, setLoadingSim] = useState(true)
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLoadingSim(false)
+      return
+    }
+
+    const fetchSimulationData = async () => {
+      try {
+        const response = await apiClient.get('/simulations/free-attempts/count')
+        if (response.success && response.data) {
+          const data = response.data as any
+          setSimData({
+            remaining: data.remainingSimulations === -1 ? Infinity : data.remainingSimulations || 0,
+            total: data.maxSimulations === -1 ? Infinity : data.maxSimulations || 5,
+            tier: data.subscriptionTier || 'FREE',
+            daysRemaining: data.daysRemaining
+          })
+        }
+      } catch (error) {
+        console.error('Error fetching simulation count:', error)
+      } finally {
+        setLoadingSim(false)
+      }
+    }
+
+    fetchSimulationData()
+
+    const refreshInterval = setInterval(() => {
+      if (isAuthenticated) {
+        fetchSimulationData()
+      }
+    }, 5 * 60 * 1000)
+
+    return () => clearInterval(refreshInterval)
+  }, [isAuthenticated])
+
+  if (loadingSim || !simData) {
+    return (
+      <>
+        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          ...
+        </div>
+        <div className="text-xs text-muted-foreground">{lang === "fr" ? "Simulations" : "Simulations"}</div>
+      </>
+    )
+  }
+
+  const getTierName = (tier: string) => {
+    switch (tier) {
+      case 'FREE': return lang === "fr" ? "Gratuit" : "Free"
+      case 'ESSENTIAL': return lang === "fr" ? "Essentiel" : "Essential"
+      case 'PREMIUM': return "Premium"
+      case 'PRO': return "Pro"
+      default: return tier
+    }
+  }
+
+  const remainingText = simData.remaining === Infinity
+    ? (lang === "fr" ? "Illimité" : "Unlimited")
+    : simData.remaining
+
+  return (
+    <>
+      <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+        {remainingText} {simData.total !== Infinity && `/${simData.total}`}
+      </div>
+      <div className="text-xs text-muted-foreground mt-1">
+        {lang === "fr"
+          ? `Il vous reste ${simData.remaining === Infinity ? "un nombre illimité de" : simData.remaining} simulation${simData.remaining !== 1 && simData.remaining !== Infinity ? "s" : ""}`
+          : `You have ${simData.remaining === Infinity ? "unlimited" : simData.remaining} simulation${simData.remaining !== 1 && simData.remaining !== Infinity ? "s" : ""} left`}
+      </div>
+      <div className="text-xs text-blue-500 dark:text-blue-400 mt-1 font-medium">
+        {getTierName(simData.tier)}
+      </div>
+      {simData.daysRemaining !== undefined && simData.daysRemaining > 0 && (
+        <div className="text-xs text-muted-foreground mt-1">
+          {simData.daysRemaining} {lang === "fr" ? "j restants" : "d left"}
+        </div>
+      )}
+    </>
+  )
+}
+
 export default function Snapshot() {
   const { t, lang } = useLang()
   const { isAuthenticated } = useAuth()
@@ -59,41 +151,42 @@ export default function Snapshot() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Fetch dashboard data from backend
   useEffect(() => {
     const fetchDashboardData = async () => {
       if (!isAuthenticated) return
-      
+
       try {
         setLoading(true)
-        const [dashboardResponse, achievementsResponse] = await Promise.all([
+        const [dashboardResponse, achievementsResponse, eventsResponse] = await Promise.all([
           apiClient.get('/home/dashboard').catch(() => ({ success: false, data: null })),
-          apiClient.get('/achievements/recent').catch(() => ({ success: false, data: [] })) // Catch ALL errors - NO MOCK DATA
+          apiClient.get('/achievements/recent').catch(() => ({ success: false, data: [] })),
+          apiClient.get('/live-sessions/upcoming').catch(() => ({ success: false, data: [] }))
         ])
-        
+
         if (dashboardResponse.success && dashboardResponse.data) {
-          setDashboardData(dashboardResponse.data)
+          setDashboardData(dashboardResponse.data as DashboardData)
         }
-        
+
+        if (eventsResponse.success && Array.isArray(eventsResponse.data)) {
+          setUpcomingEvents(eventsResponse.data)
+        }
+
         if (achievementsResponse.success && achievementsResponse.data) {
           const realAchievements = achievementsResponse.data
           if (Array.isArray(realAchievements) && realAchievements.length > 0) {
-            // Use real achievement data from API only
             setRecentAchievements(realAchievements.map((achievement: any) => ({
               id: achievement.id.toString(),
               title: { fr: achievement.title, en: achievement.title },
               description: { fr: achievement.description, en: achievement.description },
-              date: new Date(achievement.earnedAt).toLocaleDateString(),
+              date: achievement.earnedAt,
               xp: achievement.points || 0,
               color: "#2ECC71",
-              icon: achievement.icon || "🏆"
+              icon: achievement.icon || "trophy"
             })))
           } else {
-            // No achievements - show empty state
             setRecentAchievements([])
           }
         } else {
-          // API failed or no data - show empty state
           setRecentAchievements([])
         }
       } catch (err) {
@@ -127,102 +220,6 @@ export default function Snapshot() {
     averageScore: isNaN(weeklyStats.averageScore) ? 0 : weeklyStats.averageScore,
     streak: isNaN(weeklyStats.streak) ? 0 : weeklyStats.streak,
     xpEarned: isNaN(weeklyStats.xpEarned) ? 0 : weeklyStats.xpEarned
-  }
-
-  // Simulation Count Card Component
-  const SimulationCountCard = () => {
-    const [simData, setSimData] = useState<{
-      remaining: number
-      total: number
-      tier: string
-      daysRemaining?: number
-    } | null>(null)
-    const [loadingSim, setLoadingSim] = useState(true)
-
-    useEffect(() => {
-      // Only fetch when component mounts or when authentication status changes
-      if (!isAuthenticated) {
-        setLoadingSim(false)
-        return
-      }
-
-      const fetchSimulationData = async () => {
-        try {
-          const response = await apiClient.get('/simulations/free-attempts/count')
-          if (response.success && response.data) {
-            const data = response.data
-            setSimData({
-              remaining: data.remainingSimulations === -1 ? Infinity : data.remainingSimulations || 0,
-              total: data.maxSimulations === -1 ? Infinity : data.maxSimulations || 5,
-              tier: data.subscriptionTier || 'FREE',
-              daysRemaining: data.daysRemaining
-            })
-          }
-        } catch (error) {
-          console.error('Error fetching simulation count:', error)
-        } finally {
-          setLoadingSim(false)
-        }
-      }
-
-      // Fetch immediately on mount
-      fetchSimulationData()
-      
-      // Refresh every 5 minutes (reasonable interval to avoid unnecessary API calls)
-      const refreshInterval = setInterval(() => {
-        if (isAuthenticated) {
-          fetchSimulationData()
-        }
-      }, 5 * 60 * 1000) // 5 minutes
-
-      return () => clearInterval(refreshInterval)
-    }, [isAuthenticated]) // Only depend on isAuthenticated, not on hasFetched
-
-    if (loadingSim || !simData) {
-      return (
-        <>
-          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-            ...
-          </div>
-          <div className="text-xs text-muted-foreground">{lang === "fr" ? "Simulations" : "Simulations"}</div>
-        </>
-      )
-    }
-
-    const getTierName = (tier: string) => {
-      switch (tier) {
-        case 'FREE': return lang === "fr" ? "Gratuit" : "Free"
-        case 'ESSENTIAL': return lang === "fr" ? "Essentiel" : "Essential"
-        case 'PREMIUM': return "Premium"
-        case 'PRO': return "Pro+"
-        default: return tier
-      }
-    }
-
-    const remainingText = simData.remaining === Infinity 
-      ? (lang === "fr" ? "Illimité" : "Unlimited")
-      : simData.remaining
-
-    return (
-      <>
-        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-          {remainingText} {simData.total !== Infinity && `/${simData.total}`}
-        </div>
-        <div className="text-xs text-muted-foreground mt-1">
-          {lang === "fr" 
-            ? `Il vous reste ${simData.remaining === Infinity ? "un nombre illimité de" : simData.remaining} simulation${simData.remaining !== 1 && simData.remaining !== Infinity ? "s" : ""}`
-            : `You have ${simData.remaining === Infinity ? "unlimited" : simData.remaining} simulation${simData.remaining !== 1 && simData.remaining !== Infinity ? "s" : ""} left`}
-        </div>
-        <div className="text-xs text-blue-500 dark:text-blue-400 mt-1 font-medium">
-          {getTierName(simData.tier)}
-        </div>
-        {simData.daysRemaining !== undefined && simData.daysRemaining > 0 && (
-          <div className="text-xs text-muted-foreground mt-1">
-            {simData.daysRemaining} {lang === "fr" ? "j restants" : "d left"}
-          </div>
-        )}
-      </>
-    )
   }
 
   const loggedIn = isAuthenticated
@@ -313,7 +310,7 @@ export default function Snapshot() {
                 <div className="flex items-center justify-center mb-2">
                   <Target className="h-6 w-6 text-blue-500 dark:text-blue-400" />
               </div>
-                <SimulationCountCard />
+                <SimulationCountCard isAuthenticated={isAuthenticated} lang={lang} />
               </CardContent>
             </Card>
 
