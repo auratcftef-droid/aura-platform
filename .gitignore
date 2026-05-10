@@ -1,8 +1,11 @@
 # Workspace node_modules
 node_modules/
 
-# Environment files
+# Environment files - NEVER COMMIT THESE
 .env
+.env.*
+!.env.example
+!.env.template
 .env.local
 .env.backup
 .env.prod
@@ -27,5 +30,65 @@ logs/
 fix_*.py
 fix_*.sh
 move_*.sh
+
+# Vercel
 .vercel
-.env*.local
+.vercelignore
+
+# Credentials and Keys (CRITICAL - SECURITY)
+*-credentials*.json
+serviceAccountKey.json
+firebase-credentials*.json
+google-credentials*.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+certs/
+keys/
+
+# Cloud provider configs
+.aws/
+.gcp/
+.azure/
+terraform.tfstate*
+.terraform/
+*.tfvars
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+
+# Backup files
+*.bak
+*.backup
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/settings.json
+.vscode/launch.json
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+.cache/
+temp/
+tmp/
+*.tmp
+
+# CI/CD sensitive files
+cicd/project.json
+cicd/.env.local
+cicd/*.log
+
+# Local PM2 ecosystem files
+ecosystem.config.js
+ecosystem.json
