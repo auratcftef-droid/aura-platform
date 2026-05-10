@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 type Lang = "fr" | "en"
 type Ctx = {
@@ -86,7 +86,7 @@ const dictionary: Record<Lang, Record<string, string>> = {
     "tests.filter.free": "Gratuit",
     "tests.filter.essential": "Essentiel",
     "tests.filter.premium": "Premium",
-    "tests.filter.pro": "Pro+",
+    "tests.filter.pro": "Pro",
     "tests.tcf.simulation": "Simulation TCF/TEF",
     "tests.results": "Voir les résultats des tests",
 
@@ -128,7 +128,7 @@ const dictionary: Record<Lang, Record<string, string>> = {
     "subscription.free": "Gratuit",
     "subscription.essential": "Essentiel",
     "subscription.premium": "Premium",
-    "subscription.pro": "Pro+",
+    "subscription.pro": "Pro",
 
     // Download Page
     "download.title": "Téléchargements",
@@ -560,7 +560,7 @@ const dictionary: Record<Lang, Record<string, string>> = {
     "tests.filter.free": "Free",
     "tests.filter.essential": "Essential",
     "tests.filter.premium": "Premium",
-    "tests.filter.pro": "Pro+",
+    "tests.filter.pro": "Pro",
     "tests.tcf.simulation": "TCF/TEF Simulation",
     "tests.results": "View Test Results",
 
@@ -601,7 +601,7 @@ const dictionary: Record<Lang, Record<string, string>> = {
     "subscription.free": "Free",
     "subscription.essential": "Essential",
     "subscription.premium": "Premium",
-    "subscription.pro": "Pro+",
+    "subscription.pro": "Pro",
 
     // Download Page
     "download.title": "Downloads",
@@ -972,13 +972,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     else setLangState("fr") // Default to French if no stored preference
     if (typeof document !== "undefined") document.documentElement.lang = stored || "fr"
   }, [])
-  function setLang(l: Lang) {
+  const setLang = useCallback((l: Lang) => {
     setLangState(l)
     try {
       localStorage.setItem("lang", l)
       document.documentElement.lang = l
     } catch {}
-  }
+  }, [])
   const t = useMemo(() => {
     const pack = dictionary[lang]
     return (first: string, second?: string) => {
@@ -995,7 +995,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       return Object.prototype.hasOwnProperty.call(pack, first) ? pack[first] : first
     }
   }, [lang])
-  const value = useMemo(() => ({ lang, setLang, t, language: lang, setLanguage: setLang }), [lang])
+  const value = useMemo(() => ({ lang, setLang, t, language: lang, setLanguage: setLang }), [lang, setLang, t])
   return <LanguageCtx.Provider value={value}>{children}</LanguageCtx.Provider>
 }
 

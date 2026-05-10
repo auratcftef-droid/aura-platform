@@ -65,9 +65,12 @@ function SimulationCountCard({ isAuthenticated, lang }: { isAuthenticated: boole
       return
     }
 
+    let mounted = true
+
     const fetchSimulationData = async () => {
       try {
         const response = await apiClient.get('/simulations/free-attempts/count')
+        if (!mounted) return
         if (response.success && response.data) {
           const data = response.data as any
           setSimData({
@@ -80,19 +83,18 @@ function SimulationCountCard({ isAuthenticated, lang }: { isAuthenticated: boole
       } catch (error) {
         console.error('Error fetching simulation count:', error)
       } finally {
-        setLoadingSim(false)
+        if (mounted) setLoadingSim(false)
       }
     }
 
     fetchSimulationData()
 
-    const refreshInterval = setInterval(() => {
-      if (isAuthenticated) {
-        fetchSimulationData()
-      }
-    }, 5 * 60 * 1000)
+    const refreshInterval = setInterval(fetchSimulationData, 5 * 60 * 1000)
 
-    return () => clearInterval(refreshInterval)
+    return () => {
+      mounted = false
+      clearInterval(refreshInterval)
+    }
   }, [isAuthenticated])
 
   if (loadingSim || !simData) {
@@ -403,11 +405,11 @@ export default function Snapshot() {
                     {lang === "fr" ? "Progression cette semaine" : "Weekly progress"}
                   </div>
                   <div className="text-sm font-medium text-[#2ECC71]">
-                    {loading ? "..." : `+${safeStats.testsCompleted || 0}% XP`}
+                    {loading ? "..." : `${weeklyProgress}%`}
                   </div>
               </div>
                 <Progress 
-                  value={loading ? 0 : Math.max(0, Math.min(100, safeStats.testsCompleted || 0))} 
+                  value={loading ? 0 : Math.max(0, Math.min(100, weeklyProgress))} 
                   className="mt-2 h-2" 
                 />
               </div>
@@ -435,7 +437,19 @@ export default function Snapshot() {
                   <p className="text-sm">{lang === "fr" ? "Aucun événement à venir" : "No upcoming events"}</p>
                 </div>
               ) : (
-                upcomingEvents.map((event) => (
+                upcomingEvents.map((event) => {
+                  const eventTitle = typeof event.title === "object" && event.title !== null
+                    ? (lang === "fr" ? event.title.fr : event.title.en)
+                    : (event.title || event.name || "")
+                  const eventDate = typeof event.date === "object" && event.date !== null
+                    ? (lang === "fr" ? event.date.fr : event.date.en)
+                    : event.scheduledAt
+                      ? new Date(event.scheduledAt).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US")
+                      : event.date || ""
+                  const eventColor = event.color || "#007BFF"
+                  const maxP = event.maxParticipants || event.maxCapacity || 1
+                  const curP = event.participants || event.currentParticipants || 0
+                  return (
                 <div 
                   key={event.id} 
                   className="p-4 rounded-xl border border-gray-200 dark:border-gray-700/50 hover:shadow-md transition-all duration-300 hover:border-gray-200 dark:border-gray-700"
@@ -451,8 +465,8 @@ export default function Snapshot() {
                         variant="outline" 
                         className="text-xs"
                         style={{ 
-                          borderColor: event.color + "40",
-                          color: event.color 
+                          borderColor: eventColor + "40",
+                          color: eventColor 
                         }}
                       >
                         {event.level}
@@ -466,32 +480,33 @@ export default function Snapshot() {
                   </div>
                   
                   <h4 className="font-medium text-sm mb-2 leading-tight">
-                    {lang === "fr" ? event.title.fr : event.title.en}
+                    {eventTitle}
                   </h4>
                   
                   <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
                     <div className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {event.time}
+                      {event.time || ""}
                     </div>
                     <div className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
-                      {lang === "fr" ? event.date.fr : event.date.en}
+                      {eventDate}
                     </div>
                   </div>
                   
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Users className="h-3 w-3" />
-                      {event.participants}/{event.maxParticipants}
+                      {curP}/{maxP}
                     </div>
                     <Progress 
-                      value={(event.participants / event.maxParticipants) * 100} 
+                      value={maxP > 0 ? (curP / maxP) * 100 : 0} 
                       className="w-16 h-1.5" 
                     />
                   </div>
                 </div>
-                ))
+                  )
+                })
               )}
               
               <Link href="/live">
